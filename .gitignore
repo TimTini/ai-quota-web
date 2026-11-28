@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+data/
+/work/
+/scripts/_debug_auth.py
+.env
+.env.*
+*.pid
+.impeccable/
+.DS_Store
+Thumbs.db

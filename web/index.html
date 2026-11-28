@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>AI Quota</title>
+  <link rel="stylesheet" href="/static/vendor/field-console/field-console.css">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="fc aq-page">
+  <a class="fc-skip" href="#main">Skip to accounts</a>
+
+  <div class="aq-shell">
+    <header class="aq-status" aria-label="Status">
+      <div>
+        <div class="aq-brand">AI Quota</div>
+        <div class="aq-meta" id="meta" aria-live="polite">
+          <span>Đang tải…</span>
+        </div>
+      </div>
+      <div class="aq-actions">
+        <button type="button" class="aq-btn" id="btn-refresh">Refresh</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="aq-group" aria-labelledby="cursor-heading">
+        <h2 class="aq-section-title" id="cursor-heading">Cursor · click để chuyển</h2>
+        <div class="aq-grid" id="cursor-accounts" role="list" aria-busy="true"></div>
+        <p class="aq-empty" id="cursor-empty" hidden>
+          Chưa có Cursor account. Đăng nhập Cursor — app tự thêm theo email.
+        </p>
+      </section>
+
+      <section class="aq-group" aria-labelledby="chatgpt-heading">
+        <h2 class="aq-section-title" id="chatgpt-heading">Quota Codex · email + workspace</h2>
+        <button type="button" class="aq-btn" id="btn-login">Đăng nhập tài khoản mới</button>
+        <button type="button" class="aq-btn" id="btn-open-chatgpt">Mở app ChatGPT</button>
+        <p>Bấm thẻ để đổi tài khoản và tự mở lại ChatGPT. Nếu phiên lỗi, bạn có thể đăng nhập lại.</p>
+        <div class="aq-grid" id="chatgpt-accounts" role="list" aria-busy="true"></div>
+        <p class="aq-empty" id="chatgpt-empty" hidden>
+          Chưa có quota Codex đã đồng bộ.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <div class="aq-toast" id="toast" role="status" aria-live="assertive" hidden></div>
+
+  <script src="/static/app.js?v=13" type="module"></script>
+</body>
+</html>
