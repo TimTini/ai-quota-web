@@ -53,7 +53,8 @@ function barRow(label, pct, { toneExtra = "", trail = "" } = {}) {
 }
 
 function cardHtml(account) {
-  const pct = account.percent_used;
+  const weekExhausted = account.provider === "chatgpt" && account.secondary_percent_used === 100;
+  const pct = weekExhausted ? 100 : account.percent_used;
   const tone = toneClass(pct);
   const activeTitle = account.provider === "cursor" ? "Đang dùng" : "Phiên Codex mặc định";
   const active = account.active ? `<span class="aq-active-mark" title="${activeTitle}">●</span>` : "";
@@ -69,7 +70,7 @@ function cardHtml(account) {
       trail: fmtReset(account.primary_reset_after_seconds),
     });
     bars += barRow("week", account.secondary_percent_used, {
-      toneExtra: account.secondary_percent_used >= 60 ? "is-warn" : "",
+      toneExtra: !weekExhausted && account.secondary_percent_used >= 60 ? "is-warn" : "",
       trail: fmtReset(account.secondary_reset_after_seconds),
     });
   }
@@ -114,6 +115,7 @@ function cardHtml(account) {
     ${workspaceLine}
     <div class="aq-pct">${pctLabel}</div>
     ${bars}
+    ${weekExhausted ? '<div class="aq-error">Đã hết hạn mức tuần</div>' : ""}
     ${manualResets}
     ${note}
   </${tag}>`;
