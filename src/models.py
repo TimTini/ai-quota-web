@@ -57,6 +57,7 @@ class AccountQuota:
     updated_at: str | None = None
     cached: bool = False
     can_switch: bool = True
+    manual_resets_remaining: int | None = None
 
 
 @dataclass

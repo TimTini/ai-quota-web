@@ -73,6 +73,9 @@ function cardHtml(account) {
       trail: fmtReset(account.secondary_reset_after_seconds),
     });
   }
+  const manualResets = account.provider === "chatgpt"
+    ? `<div class="aq-note">Lượt reset thủ công còn lại: ${escapeHtml(account.manual_resets_remaining ?? "Chưa có dữ liệu")}</div>`
+    : "";
   const note =
     account.error
       ? `<div class="${account.cached || account.status === "stale" ? "aq-note" : "aq-error"}">${escapeHtml(account.error)}</div>`
@@ -95,7 +98,6 @@ function cardHtml(account) {
   const workspaceLine = workspace
     ? `<div class="aq-workspace" title="${escapeAttr(account.workspace_id || workspace)}">${escapeHtml(workspace)}${account.plan_type && account.workspace_title ? ` · ${escapeHtml(account.plan_type)}` : ""}</div>`
     : "";
-
   const tag = canSwitch ? "button" : "div";
   const buttonAttrs = canSwitch
     ? `type="button" aria-pressed="${account.active}" ${switchingId ? "data-switch-lock disabled" : ""}`
@@ -112,6 +114,7 @@ function cardHtml(account) {
     ${workspaceLine}
     <div class="aq-pct">${pctLabel}</div>
     ${bars}
+    ${manualResets}
     ${note}
   </${tag}>`;
 }

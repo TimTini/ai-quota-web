@@ -59,6 +59,16 @@ def _seconds_until(iso: str | None, now: datetime) -> int | None:
     return max(0, int((target - now).total_seconds()))
 
 
+def _manual_resets_remaining(payload: dict, usage: dict) -> int | None:
+    for source in (usage, payload):
+        credits = source.get("rate_limit_reset_credits")
+        if not isinstance(credits, dict) or "available_count" not in credits:
+            continue
+        value = credits["available_count"]
+        return value if type(value) is int and value >= 0 else None
+    return None
+
+
 def quota_cache_payload(quota: AccountQuota, now_iso: str) -> dict:
     now = _parse_now(now_iso)
     return {
@@ -201,6 +211,7 @@ def fetch_chatgpt_quota(
 
         primary_reset = reset_secs(primary)
         secondary_reset = reset_secs(secondary)
+        manual_resets = _manual_resets_remaining(payload, usage)
         now = _parse_now(now_iso)
         footer = secondary_reset if secondary_reset is not None else primary_reset
         cycle = None
@@ -232,6 +243,7 @@ def fetch_chatgpt_quota(
         base.secondary_percent_used = secondary_pct
         base.primary_reset_after_seconds = primary_reset
         base.secondary_reset_after_seconds = secondary_reset
+        base.manual_resets_remaining = manual_resets
         return base
     except Exception as exc:  # noqa: BLE001
         return apply_cached_quota(

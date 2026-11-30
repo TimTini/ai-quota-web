@@ -14,6 +14,7 @@ def test_cached_quota_keeps_percents_and_countdown() -> None:
         primary_percent_used=77,
         secondary_percent_used=12,
         primary_reset_after_seconds=3600,
+        manual_resets_remaining=3,
         secondary_reset_after_seconds=86400,
         updated_at="2026-11-27T13:00:00+07:00",
     )
@@ -37,4 +38,5 @@ def test_cached_quota_keeps_percents_and_countdown() -> None:
     assert out.primary_percent_used == 77
     assert out.secondary_percent_used == 12
     assert out.primary_reset_after_seconds == 1800
+    assert out.manual_resets_remaining is None
     assert out.error.startswith("Cached")
