@@ -1,5 +1,6 @@
 import base64
 import json
+import os
 
 import pytest
 
@@ -39,14 +40,37 @@ def test_file_profiles_switch_both_directions_and_backup(tmp_path, monkeypatch):
     assert [read_codex_bundle(path).raw for path in backups] == [a, b]
 
 
-def test_login_writes_only_to_a_separate_home(tmp_path, monkeypatch):
-    monkeypatch.setattr(profiles.shutil, "which", lambda _: "codex.exe")
+@pytest.mark.parametrize(
+    "on_path",
+    [
+        pytest.param(True, id="path"),
+        pytest.param(False, id="desktop-cli", marks=pytest.mark.skipif(os.name != "nt", reason="Windows Desktop CLI")),
+    ],
+)
+def test_login_writes_only_to_a_separate_home(tmp_path, monkeypatch, on_path):
+    path_bin = tmp_path / "path"
+    desktop_bin = tmp_path / "local" / "OpenAI" / "Codex" / "bin" / "version"
+    path_bin.mkdir()
+    desktop_bin.mkdir(parents=True)
+    desktop_cli = desktop_bin / "codex.exe"
+    desktop_cli.touch()
+    older_cli = desktop_bin.parent / "older" / "codex.exe"
+    older_cli.parent.mkdir()
+    older_cli.touch()
+    os.utime(older_cli, (1_700_000_000, 1_700_000_000))
+    path_cli = path_bin / "codex.exe"
+    if on_path:
+        path_cli.touch()
+        path_cli.chmod(0o700)
+    monkeypatch.setenv("PATH", str(path_bin))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "local"))
     current = tmp_path / "existing" / "auth.json"
     existing = {"email": "a@example.com", "tokens": {"access_token": "fixture-a"}}
     write_codex_bundle(existing, current)
     monkeypatch.setenv("CODEX_HOME", str(current.parent))
 
     def login(args, *, env, check, **options):
+        assert args[0] == str(path_cli if on_path else desktop_cli)
         assert args[1:] == ["login", "-c", 'cli_auth_credentials_store="file"']
         assert check
         home = current.parent.__class__(env["CODEX_HOME"])

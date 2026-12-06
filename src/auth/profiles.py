@@ -230,6 +230,14 @@ def use_profile(active: Path, root: Path, profile_id: str) -> None:
 
 def login_profile(root: Path) -> str:
     executable = shutil.which("codex.exe") or shutil.which("codex")
+    if not executable and os.name == "nt":
+        cache = os.environ.get("LOCALAPPDATA")
+        if cache:
+            candidates = [
+                path for path in (Path(cache) / "OpenAI" / "Codex" / "bin").glob("*/codex.exe")
+                if path.is_file()
+            ]
+            executable = str(max(candidates, key=lambda path: path.stat().st_mtime)) if candidates else None
     if not executable:
         raise ValueError("Không tìm thấy lệnh codex login.")
     root.mkdir(parents=True, exist_ok=True)
